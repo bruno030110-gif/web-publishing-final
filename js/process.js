@@ -4,6 +4,7 @@
    - [D1~D5] fetch / async·await / json / DOM 생성 / 오류 처리
    - [U3] 영상 탭 전환, 썸네일 클릭 시 YouTube 플레이어로 교체(classList)
    - [U5][U6] 세부 단계 3초 자동 재생 + 정지/재생
+   - 05 시뮬레이션은 js/sim.js (FabSim.mount)에서 그림
    ========================================================== */
 
 const STAGE_LABEL = { front: '전공정', back: '후공정' };
@@ -182,9 +183,17 @@ function renderDetail(p, prev, next) {
         <ol class="player__steps" id="step-list" aria-live="polite">${stepsHTML}</ol>
       </section>
 
+      <!-- 직접 조작: 공정 조건을 바꿔 보는 시뮬레이션 (js/sim.js) -->
+      <section class="detail__section sim-section" aria-labelledby="sim-title">
+        <h2 class="section-title" id="sim-title" data-label="05 · SIMULATION">🧪 직접 조절해 보기</h2>
+        <p class="section-desc">슬라이더와 버튼으로 공정 조건을 바꾸면 단면 그림과 결과 값이 실시간으로 다시 계산돼요. '예시 조건'을 눌러 대표 상황부터 살펴보세요.</p>
+        <div id="sim-root"></div>
+        <p class="sim__note">※ 원리를 보여 주기 위한 교육용 단순 모델이에요. 실제 장비·공정 값은 조건에 따라 달라질 수 있어요.</p>
+      </section>
+
       <!-- 전공자: 포트폴리오 수준 심화 정리 -->
       <section class="detail__section deep" aria-labelledby="deep-title">
-        <p class="easy__tag easy__tag--deep">05 · 전공자 Deep Dive</p>
+        <p class="easy__tag easy__tag--deep">06 · 전공자 Deep Dive</p>
         <h2 class="section-title" id="deep-title">🔬 원리와 메커니즘</h2>
         <p class="detail__desc">${d.principle}</p>
 
@@ -222,7 +231,7 @@ function renderDetail(p, prev, next) {
       </section>
 
       <section class="detail__section interview" aria-labelledby="qa-title">
-        <h2 class="section-title" id="qa-title" data-label="06 · INTERVIEW">🎤 면접 포인트</h2>
+        <h2 class="section-title" id="qa-title" data-label="07 · INTERVIEW">🎤 면접 포인트</h2>
         <p class="section-desc">질문을 눌러 모범 답변을 펼쳐 보세요.</p>
         ${interviewHTML}
       </section>
@@ -403,6 +412,13 @@ async function init() {
     setupTypes(p.deep.groups || []);
     setupSubtitles(p.easy.captions);
     setupPlayer(p.steps.length);
+    // 시뮬레이션은 따로 감싸서, 혹시 오류가 나도 나머지 상세 내용은 그대로 보이게
+    try {
+      window.FabSim?.mount(document.getElementById('sim-root'), p.id);
+    } catch (simError) {
+      console.error(simError);
+      document.querySelector('.sim-section')?.remove();
+    }
   } catch (error) {
     console.error(error);
     renderError(root, error.message);
